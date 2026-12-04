@@ -13,6 +13,9 @@ public domain とする宣言が付されています。本 fork では当該上
 fork 後に加えた変更と配布物の表記を AGPL-3.0-or-later に統一しています。
 `packages/components` も上流由来のパッケージですが、本 fork の配布物として
 `package.json` の license を AGPL-3.0-or-later に統一しています。
+同パッケージのビルド成果物には BSD-3-Clause の第三者コード（lit-html）が
+バンドルされているため、条件は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+に記載しています。
 
 
 ## インストール
