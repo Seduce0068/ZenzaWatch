@@ -33,9 +33,6 @@ const MylistApiLoader = (() => {
       }
       if (!token) {
         token = cacheStorage.getItem('csrfToken');
-        if (token) {
-          console.log('cached token exists');
-        }
       }
     }
     setCsrfToken(t) {
@@ -59,9 +56,7 @@ const MylistApiLoader = (() => {
         token = cacheStorage.getItem('csrfToken');
         
         //キャッシュにあったらそこで返す
-        if (token) {
-            console.log('cached token exists');
-        }else{
+        if (!token) {
         
             //そもそもemit元からは取れる物がないんだから、
             //マイリストページからトークン持ってくるしかないでしょ

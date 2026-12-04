@@ -7052,9 +7052,6 @@ const MylistApiLoader = (() => {
 			}
 			if (!token) {
 				token = cacheStorage.getItem('csrfToken');
-				if (token) {
-					console.log('cached token exists');
-				}
 			}
 		}
 		setCsrfToken(t) {
@@ -7071,9 +7068,7 @@ const MylistApiLoader = (() => {
 						cacheStorage = new CacheStorage(sessionStorage);
 				}
 				token = cacheStorage.getItem('csrfToken');
-				if (token) {
-						console.log('cached token exists');
-				}else{
+				if (!token) {
 						const tokenUrl = 'https://www.nicovideo.jp/my/mylist';
 						const result = await netUtil.fetch( tokenUrl, {
 						cledentials: 'include'
@@ -7547,8 +7542,7 @@ class CrossDomainGate extends Emitter {
 		const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
 		const {id, type, token, sessionId, body} = data;
 		if (id !== PRODUCT || type !== this._type || token !== TOKEN) {
-			console.warn('invalid token:',
-				{id, type, _type: this._type});
+			console.warn('invalid token:', {id, type, _type: this._type});
 			return;
 		}
 		if (!this.port && body.command === 'initialized') {
@@ -8991,7 +8985,6 @@ const {ThreadLoader} = (() => {
 		}
 		async getThreadKey(videoId, options = {}) {
 			let url = `https://nvapi.nicovideo.jp/v1/comment/keys/thread?videoId=${videoId}`;
-			console.log('getThreadKey url: ', url);
 			try {
 				const { meta, data } = await netUtil.fetch(url, {
 					headers: {
@@ -9011,7 +9004,6 @@ const {ThreadLoader} = (() => {
 		}
 		async getPostKey(threadId, options = {}) {
 			const url = `https://nvapi.nicovideo.jp/v1/comment/keys/post?threadId=${threadId}`;
-			console.log('getPostKey url: ', url);
 			try {
 				const { meta, data } = await netUtil.fetch(url, {
 					headers: {
@@ -9084,7 +9076,7 @@ const {ThreadLoader} = (() => {
 			};
 			if (options.retrying) {
 				const info = await this.getThreadKey(msgInfo.videoId, options);
-					packet.threadKey = info.threadKey;
+				packet.threadKey = info.threadKey;
 			}
 			if (msgInfo.language !== params.language) {
 				packet.params.language = msgInfo.language;
@@ -9093,7 +9085,6 @@ const {ThreadLoader} = (() => {
 				packet.additionals.when = msgInfo.when;
 			}
 			const url = new URL('/v1/threads', server);
-			console.log('load threads...', url, packet);
 			try {
 				const { meta, data } = await netUtil.fetch(url, {
 					method: 'POST',
@@ -9209,7 +9200,6 @@ const {ThreadLoader} = (() => {
 		}
 		async getDeleteKey(threadId, options = {}) {
 			const url = `https://nvapi.nicovideo.jp/v1/comment/keys/delete?threadId=${threadId}&fork=${options.fork || 'main'}`;
-			console.log('getNicoruKey url: ', url);
 			try {
 				const { meta, data } = await netUtil.fetch(url, {
 					headers: {
@@ -9246,7 +9236,6 @@ const {ThreadLoader} = (() => {
 				}],
 				videoId,
 			});
-			console.log('put packet: ', packet);
 			try {
 				await this._delete(url, packet);
 				return {
@@ -9264,7 +9253,6 @@ const {ThreadLoader} = (() => {
 		}
 		async getNicoruKey(threadId, options = {}) {
 			const url = `https://nvapi.nicovideo.jp/v1/comment/keys/nicoru?threadId=${threadId}`;
-			console.log('getNicoruKey url: ', url);
 			try {
 				const { meta, data } = await netUtil.fetch(url, {
 					headers: {
@@ -32470,7 +32458,6 @@ const IndexedDbStorage = (() => {
 					req.onupgradeneeded = e => {
 						const _db = e.target.result;
 						const tx = e.target.transaction;
-						// 差分マイグレーション: 既存ストアのレコードを保持する。
 						for (const meta of stores) {
 							const store = _db.objectStoreNames.contains(meta.name) ?
 								tx.objectStore(meta.name) :
@@ -32603,7 +32590,6 @@ const IndexedDbStorage = (() => {
 					};
 					req.onerror = reject;
 				}).catch(e => {
-					// GC 失敗時にストア全体を削除しない。
 					console.error('gc fail', {name, storeName, data: {expireTime, index}, timekey}, e);
 					throw e;
 				});

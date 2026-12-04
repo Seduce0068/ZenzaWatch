@@ -1298,17 +1298,7 @@ const uq = uQuery;
         (element, eventName) => uu(element).on(eventName, evlog)),
       eventEnd: (element, eventName) => uu(element).off(eventName, evlog),
     }),
-    dump: docFunc(`cookie や localStorage の中身ダンプしてくれるやつ`, {
-      cookie() {
-        const result = {};
-        const cookies = document.cookie.split(';').sort();
-        cookies.forEach(cookie => {
-          const [key, val] = cookie.split('=').map(k => k.trim());
-          result[decodeURIComponent(key)] = decodeURIComponent(val);
-        });
-        console.table(result);
-        return result;
-      },
+    dump: docFunc(`localStorage や sessionStorage の中身ダンプしてくれるやつ`, {
       localStorage() {
         const result = {};
         for (const key of Object.keys(localStorage).sort()) {

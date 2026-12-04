@@ -3303,8 +3303,7 @@ class CrossDomainGate extends Emitter {
 		const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
 		const {id, type, token, sessionId, body} = data;
 		if (id !== PRODUCT || type !== this._type || token !== TOKEN) {
-			console.warn('invalid token:',
-				{id, type, _type: this._type});
+			console.warn('invalid token:', {id, type, _type: this._type});
 			return;
 		}
 		if (!this.port && body.command === 'initialized') {
@@ -3620,9 +3619,6 @@ const MylistApiLoader = (() => {
 			}
 			if (!token) {
 				token = cacheStorage.getItem('csrfToken');
-				if (token) {
-					console.log('cached token exists');
-				}
 			}
 		}
 		setCsrfToken(t) {
@@ -3639,9 +3635,7 @@ const MylistApiLoader = (() => {
 						cacheStorage = new CacheStorage(sessionStorage);
 				}
 				token = cacheStorage.getItem('csrfToken');
-				if (token) {
-						console.log('cached token exists');
-				}else{
+				if (!token) {
 						const tokenUrl = 'https://www.nicovideo.jp/my/mylist';
 						const result = await netUtil.fetch( tokenUrl, {
 						cledentials: 'include'
@@ -6026,7 +6020,6 @@ const IndexedDbStorage = (() => {
 					req.onupgradeneeded = e => {
 						const _db = e.target.result;
 						const tx = e.target.transaction;
-						// 差分マイグレーション: 既存ストアのレコードを保持する。
 						for (const meta of stores) {
 							const store = _db.objectStoreNames.contains(meta.name) ?
 								tx.objectStore(meta.name) :
@@ -6159,7 +6152,6 @@ const IndexedDbStorage = (() => {
 					};
 					req.onerror = reject;
 				}).catch(e => {
-					// GC 失敗時にストア全体を削除しない。
 					console.error('gc fail', {name, storeName, data: {expireTime, index}, timekey}, e);
 					throw e;
 				});
