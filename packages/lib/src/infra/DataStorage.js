@@ -52,7 +52,11 @@ class DataStorage {
 
     this.logger = (self || window).console;
     this.consoleSubscriber = {
-      next: (v, ...args) => this.logger.log('next', v, ...args),
+      next: (v, ...args) => {
+        const keys = v && typeof v.keys === 'function' ? [...v.keys()] : [];
+        const count = v && typeof v.size === 'number' ? v.size : keys.length;
+        this.logger.log('next', {count, keys}, ...args);
+      },
       error: (e, ...args) => this.logger.warn('error', e, ...args),
       complete: (c, ...args) => this.logger.log('complete', c, ...args)
     };
@@ -222,7 +226,7 @@ class DataStorage {
         const storageKey = this.getStorageKey(key);
         try {
           if (storage.hasOwnProperty(storageKey) || storage[storageKey] !== undefined) {
-            console.nicoru('delete storage', storageKey, storage[storageKey]);
+            console.nicoru('delete storage', storageKey);
             delete storage[storageKey];
           }
           this._data[key] = this.default[key];

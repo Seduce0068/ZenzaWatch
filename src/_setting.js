@@ -204,7 +204,7 @@ const $ = uq;
 
         window.setTimeout(() => $target.removeClass('update error'), 300);
 
-        window.console.log('onInputItemChange', settingName, val);
+        window.console.log('onInputItemChange', settingName);
         switch (settingName) {
           case 'wordRegFilter':
             try {
